@@ -152,6 +152,7 @@
       height: 48px;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       margin-top: 24px;
       padding: 0 20px;
       border: 0;
@@ -168,6 +169,16 @@
     }
     .continue:hover { background: var(--blue-hover); }
     .continue:active { background: var(--blue-active); transform: scale(.99); }
+    .continue:disabled { cursor: wait; transform: none; }
+    .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      animation: spin 800ms linear infinite;
+    }
+    .continue[aria-busy="true"] .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .forgot {
       display: inline-block;
       margin-top: 24px;
@@ -231,19 +242,24 @@
       <section class="signin-card" aria-labelledby="page-title">
         <h1 id="page-title">Apple ID</h1>
         <p class="subtitle">使用 Apple 账户登录</p>
-        <div class="fields" aria-label="登录表单视觉示意">
-          <label class="sr-only" for="account">邮箱或手机号</label>
-          <input class="field" id="account" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="邮箱或手机号" aria-label="邮箱或手机号">
-          <div class="field-wrap">
-            <label class="sr-only" for="password">密码</label>
-            <input class="field password" id="password" type="password" autocomplete="off" placeholder="密码" aria-label="密码">
-            <button class="reveal" id="reveal" type="button" aria-label="显示密码" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
-              <span>显示</span>
-            </button>
+        <form id="signin-form">
+          <div class="fields" aria-label="登录表单视觉示意">
+            <label class="sr-only" for="account">邮箱或手机号</label>
+            <input class="field" id="account" name="account" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="邮箱或手机号" aria-label="邮箱或手机号">
+            <div class="field-wrap">
+              <label class="sr-only" for="password">密码</label>
+              <input class="field password" id="password" name="password" type="password" autocomplete="off" placeholder="密码" aria-label="密码">
+              <button class="reveal" id="reveal" type="button" aria-label="显示密码" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                <span>显示</span>
+              </button>
+            </div>
           </div>
-        </div>
-        <button class="continue" type="button" aria-label="继续，纯视觉按钮">继续</button>
+          <button class="continue" id="continue-button" type="submit" aria-label="继续，纯视觉按钮">
+            <svg class="spinner" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="31 13"/></svg>
+            <span>继续</span>
+          </button>
+        </form>
         <a class="forgot" href="#practice-note">忘记密码？</a>
         <p class="practice-note" id="practice-note">设计练习稿 · 非官方页面 · 不采集任何数据。请勿输入真实账户信息。</p>
       </section>
@@ -256,17 +272,30 @@
     </footer>
   </div>
   <script>
-    // 纯视觉交互，仅切换当前输入框的可见状态，不读取、存储或发送输入内容。
+    // 仅在本页模拟 loading，不读取、保存或发送输入内容。
     (() => {
+      const form = document.getElementById('signin-form');
+      const continueButton = document.getElementById('continue-button');
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (continueButton.disabled) return;
+        continueButton.disabled = true;
+        continueButton.setAttribute('aria-busy', 'true');
+        window.setTimeout(() => {
+          continueButton.disabled = false;
+          continueButton.removeAttribute('aria-busy');
+        }, 1200);
+      });
+
       const password = document.getElementById('password');
-      const button = document.getElementById('reveal');
-      const label = button.querySelector('span');
-      button.addEventListener('click', () => {
+      const revealButton = document.getElementById('reveal');
+      const revealLabel = revealButton.querySelector('span');
+      revealButton.addEventListener('click', () => {
         const visible = password.type === 'password';
         password.type = visible ? 'text' : 'password';
-        label.textContent = visible ? '隐藏' : '显示';
-        button.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
-        button.setAttribute('aria-pressed', String(visible));
+        revealLabel.textContent = visible ? '隐藏' : '显示';
+        revealButton.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
+        revealButton.setAttribute('aria-pressed', String(visible));
       });
     })();
   </script>
