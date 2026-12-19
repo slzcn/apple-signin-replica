@@ -248,12 +248,20 @@
       text-underline-offset: 3px;
     }
     .forgot:hover { text-decoration: underline; }
-    /* 页脚：逐项取自真实 ac-globalfooter.built.css 的实测计算值
-       （.ac-gf-directory+.ac-gf-footer => padding-top:37px; border-top:none；
-        文字 12px / 1.3333733333 / 色 rgba(0,0,0,.56)；
-        .ac-gf-footer-shop => margin-bottom:16px + padding-bottom:19px + border-bottom:1px；
-        选购行链接 rgb(0,102,204) 且始终 underline；
-        法律链接色 rgba(0,0,0,.72)、内边距 4px 9px、竖线 1px×10px 色 rgba(0,0,0,.48)） */
+    /* 页脚：结构对齐真实 #ac-globalfooter（.ac-gf-content > .ac-gf-footer + 底部小字行），
+       数值全部取自 ac-globalfooter.built.css 原文与本地整页渲染的实测计算值：
+         .ac-gf-content            => margin:0 auto; max-width:980px; padding:0 22px（≤833px 16px）
+         .ac-gf-footer             => padding:37px 0 11px（≤833px 17px 0 9px）
+         .ac-gf-footer-shop        => margin-bottom:16px; padding-bottom:19px; border-bottom:1px
+                                      （834–1023px 17px/18px；≤833px 8px/8px 且 border-bottom:none）
+         .ac-gf-footer-legal       => position:relative; top:-3px（≤833px padding-top:12px）
+         .ac-gf-footer-legal-end   => 宽屏 display:flex（≤833px block）
+         *.ac-gf-footer-legal-copyright => margin:5px 30px 0 0（≤1023px margin-inline-end:0）
+         *.ac-gf-footer-legal-links     => float/纵向堆叠（≤1023px 取消并排）
+         *.ac-gf-footer-legal-links-item => margin:5px 6px 0 0（≤1023px 4px、≤833px 8px），
+                                      竖线为 ::after（1px×10px、margin 3px 0），最后一项 display:none
+       颜色 token：文字 rgba(0,0,0,.56)、法律链接 rgba(0,0,0,.72)、竖线 rgba(0,0,0,.48)；
+       选购行链接为 rgb(0,102,204) 且常态下划线。 */
     .footer {
       width: 100%;
       padding: 37px 0 11px;
@@ -261,10 +269,11 @@
       background: var(--footer-bg);
       text-align: left;
       font-size: .7058823529rem; /* 12px */
-      line-height: 1.3333733333;
+      line-height: 1.3333733333; /* 16.0005px */
       letter-spacing: 0;
     }
-    .footer-inner { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+    /* max-width 作用在内容盒上（真实 .ac-gf-content 未改 box-sizing），故显式声明 content-box */
+    .footer-inner { box-sizing: content-box; max-width: 980px; margin: 0 auto; padding: 0 22px; }
     .footer-shop {
       margin: 0 0 16px;
       padding-bottom: 19px;
@@ -272,34 +281,39 @@
     }
     .footer-shop a,
     .footer-shop a:hover { color: var(--shop-link); text-decoration: underline; }
-    .footer-legal { display: flex; flex-wrap: wrap; align-items: flex-start; }
-    .footer-copyright { margin: 5px 30px 0 0; }
+    .nowrap { white-space: nowrap; }
+    .footer-end { display: flex; justify-content: space-between; }
+    .footer-legal { position: relative; top: -3px; display: flex; flex-wrap: wrap; align-items: flex-start; }
+    .footer-copyright { margin: 5px 30px 0 0; max-height: 9999px; }
     .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      margin: 5px 0 0;
+      position: relative;
+      top: -5px;
+      margin: 5px 30px 0 0;
       padding: 0;
       list-style: none;
     }
-    .footer-links > li { position: relative; display: inline-block; margin-right: 6px; }
-    .footer-links > li + li::before {
+    .footer-links > li { position: relative; display: inline-block; margin: 5px 6px 0 0; }
+    /* 竖线为 ::after（真实 .ac-gf-footer-legal-links-item:after），落点为链接盒右缘：链接左负边距
+       使其盒右缘比文字右缘多 9px，与真实「文字 9px + 竖线 + 6px + 下一链接」的间隔一致 */
+    .footer-links > li::after {
       content: "";
       position: absolute;
-      top: 7px;
-      left: -4px;
-      width: 1px;
+      left: 100%; /* = li 内边距盒右缘（文字右缘 +9px），与真实竖线落点一致 */
+      top: 3px;
       height: 10px;
+      width: 1px;
       background: var(--footer-pipe);
     }
+    .footer-links > li:last-child::after { display: none; }
     .footer-links a {
       display: inline-block;
       padding: 4px 9px;
-      margin: -4px -9px;
+      margin: -4px 0 -4px -9px;
       color: var(--footer-link);
       text-decoration: none;
     }
     .footer-links a:hover { text-decoration: underline; }
-    /* 设计练习身份标识：放在页脚最底部一行，不干扰选购行文案 */
+    /* 设计练习身份标识：页脚最底部一行小字（对应真实页脚第三行的位置），不干扰选购行文案 */
     .practice-note { margin: 12px 0 0; color: var(--footer-text); }
     .sr-only {
       position: absolute;
@@ -314,19 +328,27 @@
     }
     /* Apple 断点：735px（small）、1068px（medium） */
     @media (max-width: 1068px) {
-      .topbar, main, .footer { padding-left: 22px; padding-right: 22px; }
+      .topbar, main { padding-left: 22px; padding-right: 22px; }
+    }
+    /* 真实页脚在 ≤1023px 取消版权与法律链接的并排（float:none），改为纵向堆叠 */
+    @media (max-width: 1023px) {
+      .footer-copyright, .footer-links { margin-right: 0; }
+      .footer-legal { display: block; }
+      .footer-links > li { margin-top: 4px; }
     }
     @media (max-width: 833px) {
-      .footer { padding-top: 17px; padding-bottom: 9px; }
-      .footer-shop { margin-bottom: 8px; padding-bottom: 10px; }
-      .footer-copyright { margin-right: 0; }
-      .footer-links { margin-top: 4px; }
+      .footer { padding: 17px 0 9px; }
+      .footer-inner { padding: 0 16px; }
+      .footer-end { display: block; }
+      .footer-legal { padding-top: 12px; }
+      .footer-shop { margin-bottom: 8px; padding-bottom: 8px; border-bottom: none; }
+      .footer-links > li { margin-top: 8px; }
     }
     @media (max-width: 735px) {
       main { padding-top: 32px; padding-bottom: 32px; }
     }
     @media (max-width: 359px) {
-      .topbar, main, .footer { padding-left: 16px; padding-right: 16px; }
+      .topbar, main { padding-left: 16px; padding-right: 16px; }
       .form-textbox-button { right: .5882352941rem; }
     }
     @media (max-height: 620px) and (orientation: landscape) {
@@ -373,6 +395,7 @@
     <footer class="footer">
       <div class="footer-inner">
       <p class="footer-shop">更多选购方式：<a href="#practice-note">查找你附近的 Apple Store 零售店</a>及<a href="#practice-note">更多门店</a>，<span class="nowrap">或者致电 400-666-8800。</span></p>
+      <div class="footer-end">
       <div class="footer-legal">
         <p class="footer-copyright">Copyright © 2026 Apple Inc. 保留所有权利。</p>
         <ul class="footer-links">
@@ -383,7 +406,8 @@
           <li><a href="#practice-note">网站地图</a></li>
         </ul>
       </div>
-      <p class="practice-note" id="practice-note">设计练习稿 · 非官方页面 · 不采集任何数据。请勿输入真实账户信息。</p>
+      </div>
+      <p class="practice-note" id="practice-note">设计练习稿 · 非官方页面 · 不采集任何数据。<span class="nowrap">请勿输入真实账户信息。</span></p>
       </div>
     </footer>
   </div>
