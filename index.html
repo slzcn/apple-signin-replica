@@ -27,7 +27,11 @@
       --error: #e30000;
       --error-bg: #fff2f4;
       --footer-bg: #f5f5f7;
-      --footer-border: #d2d2d7;
+      --footer-border: rgba(0, 0, 0, .16);
+      --footer-text: rgba(0, 0, 0, .56);
+      --footer-link: rgba(0, 0, 0, .72);
+      --footer-pipe: rgba(0, 0, 0, .48);
+      --shop-link: #06c;
       --disabled-opacity: .42;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -43,7 +47,11 @@
         --error: #ff3037;
         --error-bg: rgba(255, 48, 55, .12);
         --footer-bg: #1d1d1f;
-        --footer-border: #424245;
+        --footer-border: rgba(255, 255, 255, .24);
+        --footer-text: rgba(255, 255, 255, .56);
+        --footer-link: rgba(255, 255, 255, .8);
+        --footer-pipe: rgba(255, 255, 255, .4);
+        --shop-link: #2997ff;
       }
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -226,7 +234,7 @@
     }
     .continue[aria-busy="true"] .spinner { display: block; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .form-textbox-button:focus-visible, .continue:focus-visible, .forgot:focus-visible, .footer a:focus-visible {
+    .form-textbox-button:focus-visible, .continue:focus-visible, .forgot:focus-visible, .footer a:focus-visible, .footer-links a:focus-visible {
       outline: 2px solid var(--focus);
       outline-offset: 1px;
     }
@@ -240,41 +248,59 @@
       text-underline-offset: 3px;
     }
     .forgot:hover { text-decoration: underline; }
-    /* Apple 细体小字：12px / 1.3333733333 / letter-spacing -.01em */
-    .practice-note {
-      margin: 1.4117647059rem 0 0;
-      padding: .5882352941rem .7058823529rem;
-      border: 1px solid var(--footer-border);
-      border-radius: 12px;
-      color: var(--label);
-      background: var(--footer-bg);
-      font-size: .7058823529rem;
-      line-height: 1.3333733333;
-      letter-spacing: -.01em;
-    }
-    /* 页脚：ac-globalfooter 的 padding 17px 0 11px、12px/1.3333733333、链接 rgb(0,102,204) */
+    /* 页脚：逐项取自真实 ac-globalfooter.built.css 的实测计算值
+       （.ac-gf-directory+.ac-gf-footer => padding-top:37px; border-top:none；
+        文字 12px / 1.3333733333 / 色 rgba(0,0,0,.56)；
+        .ac-gf-footer-shop => margin-bottom:16px + padding-bottom:19px + border-bottom:1px；
+        选购行链接 rgb(0,102,204) 且始终 underline；
+        法律链接色 rgba(0,0,0,.72)、内边距 4px 9px、竖线 1px×10px 色 rgba(0,0,0,.48)） */
     .footer {
       width: 100%;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 17px 22px 11px;
-      border-top: 1px solid var(--footer-border);
-      color: var(--label);
-      text-align: center;
-      font-size: .7058823529rem;
+      padding: 37px 0 11px;
+      color: var(--footer-text);
+      background: var(--footer-bg);
+      text-align: left;
+      font-size: .7058823529rem; /* 12px */
       line-height: 1.3333733333;
-      letter-spacing: -.01em;
+      letter-spacing: 0;
     }
+    .footer-inner { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+    .footer-shop {
+      margin: 0 0 16px;
+      padding-bottom: 19px;
+      border-bottom: 1px solid var(--footer-border);
+    }
+    .footer-shop a,
+    .footer-shop a:hover { color: var(--shop-link); text-decoration: underline; }
+    .footer-legal { display: flex; flex-wrap: wrap; align-items: flex-start; }
+    .footer-copyright { margin: 5px 30px 0 0; }
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 4px 20px;
-      margin-top: 8px;
+      margin: 5px 0 0;
+      padding: 0;
+      list-style: none;
     }
-    .footer a { color: var(--link); text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
+    .footer-links > li { position: relative; display: inline-block; margin-right: 6px; }
+    .footer-links > li + li::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: -4px;
+      width: 1px;
+      height: 10px;
+      background: var(--footer-pipe);
+    }
+    .footer-links a {
+      display: inline-block;
+      padding: 4px 9px;
+      margin: -4px -9px;
+      color: var(--footer-link);
+      text-decoration: none;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+    /* 设计练习身份标识：放在页脚最底部一行，不干扰选购行文案 */
+    .practice-note { margin: 12px 0 0; color: var(--footer-text); }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -289,6 +315,12 @@
     /* Apple 断点：735px（small）、1068px（medium） */
     @media (max-width: 1068px) {
       .topbar, main, .footer { padding-left: 22px; padding-right: 22px; }
+    }
+    @media (max-width: 833px) {
+      .footer { padding-top: 17px; padding-bottom: 9px; }
+      .footer-shop { margin-bottom: 8px; padding-bottom: 10px; }
+      .footer-copyright { margin-right: 0; }
+      .footer-links { margin-top: 4px; }
     }
     @media (max-width: 735px) {
       main { padding-top: 32px; padding-bottom: 32px; }
@@ -336,18 +368,23 @@
           </button>
         </form>
         <a class="forgot" href="#practice-note">忘记密码？</a>
-        <p class="practice-note" id="practice-note">设计练习稿 · 非官方页面 · 不采集任何数据。请勿输入真实账户信息。</p>
       </section>
     </main>
     <footer class="footer">
-      <p class="footer-legal">Copyright © 2026 Apple Inc. 保留所有权利。</p>
-      <nav class="footer-links" aria-label="页脚链接">
-        <a href="#practice-note">隐私政策</a>
-        <a href="#practice-note">使用条款</a>
-        <a href="#practice-note">销售政策</a>
-        <a href="#practice-note">法律信息</a>
-        <a href="#practice-note">网站地图</a>
-      </nav>
+      <div class="footer-inner">
+      <p class="footer-shop">更多选购方式：<a href="#practice-note">查找你附近的 Apple Store 零售店</a>及<a href="#practice-note">更多门店</a>，<span class="nowrap">或者致电 400-666-8800。</span></p>
+      <div class="footer-legal">
+        <p class="footer-copyright">Copyright © 2026 Apple Inc. 保留所有权利。</p>
+        <ul class="footer-links">
+          <li><a href="#practice-note">隐私政策</a></li>
+          <li><a href="#practice-note">使用条款</a></li>
+          <li><a href="#practice-note">销售政策</a></li>
+          <li><a href="#practice-note">法律信息</a></li>
+          <li><a href="#practice-note">网站地图</a></li>
+        </ul>
+      </div>
+      <p class="practice-note" id="practice-note">设计练习稿 · 非官方页面 · 不采集任何数据。请勿输入真实账户信息。</p>
+      </div>
     </footer>
   </div>
   <script>
